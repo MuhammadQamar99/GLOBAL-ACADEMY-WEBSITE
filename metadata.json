@@ -1,0 +1,8 @@
+{
+  "name": "Global Academy - 9th to 12th Excellence",
+  "description": "Premium academic platform for 9th, 10th, 11th, and 12th grade students specializing in Science, Humanities, and IT.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
