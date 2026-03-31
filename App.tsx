@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { 
@@ -16,7 +15,9 @@ import {
   MessageSquare,
   Globe,
   Award,
-  BookMarked
+  BookMarked,
+  ArrowRight,
+  Sparkles
 } from 'lucide-react';
 
 import Home from './pages/Home';
@@ -29,8 +30,17 @@ import StudyAssistant from './components/StudyAssistant';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-
+  
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+  
   const navItems = [
     { label: 'Home', path: '/', icon: <Globe size={18} /> },
     { label: 'About', path: '/about', icon: <Info size={18} /> },
@@ -39,43 +49,58 @@ const Navbar: React.FC = () => {
     { label: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={18} /> },
     { label: 'Contact', path: '/contact', icon: <Mail size={18} /> },
   ];
-
+  
   return (
-    <nav className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+    <nav className={`bg-white/90 backdrop-blur-md sticky top-0 z-50 transition-all duration-300 ${
+      scrolled ? 'shadow-lg shadow-slate-200/50 border-b border-slate-200/50' : 'border-b border-slate-200/30'
+    }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          <Link to="/" className="flex items-center space-x-2 group">
-            <div className="bg-blue-600 p-2 rounded-lg text-white transition-transform group-hover:scale-110">
-              <GraduationCap size={24} />
+          <Link to="/" className="flex items-center space-x-2.5 group">
+            <div className="bg-gradient-to-br from-blue-600 to-blue-700 p-2.5 rounded-xl text-white transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg shadow-blue-600/30">
+              <GraduationCap size={26} strokeWidth={2.5} />
             </div>
-            <span className="text-xl font-bold text-slate-800 tracking-tight">GLOBAL <span className="text-blue-600">ACADEMY</span></span>
+            <div>
+              <span className="text-xl font-extrabold text-slate-800 tracking-tight block leading-none">GLOBAL</span>
+              <span className="text-sm font-bold text-blue-600 tracking-widest uppercase">Academy</span>
+            </div>
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex space-x-8 items-center">
+          <div className="hidden md:flex space-x-1 items-center">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center space-x-1.5 text-sm font-medium transition-colors hover:text-blue-600 ${
-                  location.pathname === item.path ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-600'
+                className={`relative px-4 py-2 text-sm font-semibold transition-all duration-200 rounded-lg group ${
+                  location.pathname === item.path 
+                    ? 'text-blue-600 bg-blue-50' 
+                    : 'text-slate-600 hover:text-blue-600 hover:bg-slate-50'
                 }`}
               >
                 {item.label}
+                {location.pathname === item.path && (
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-blue-600 rounded-full"></div>
+                )}
               </Link>
             ))}
-            <button className="bg-blue-600 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-blue-700 transition-all shadow-md hover:shadow-lg">
-              Apply Now
+            <div className="h-6 w-px bg-slate-200 mx-2"></div>
+            <button className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg shadow-blue-600/30 hover:shadow-xl hover:shadow-blue-600/40 hover:-translate-y-0.5 flex items-center space-x-2">
+              <Sparkles size={16} />
+              <span>Apply Now</span>
             </button>
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
+          <div className="md:hidden flex items-center space-x-2">
+            <button className="p-2 text-slate-600 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition-colors">
+              <Bell size={20} />
+            </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="text-slate-600 hover:text-blue-600 focus:outline-none"
+              className="p-2 text-slate-600 hover:text-blue-600 hover:bg-slate-100 rounded-lg transition-colors"
             >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
+              {isOpen ? <X size={24} strokeWidth={2.5} /> : <Menu size={24} strokeWidth={2.5} />}
             </button>
           </div>
         </div>
@@ -83,23 +108,30 @@ const Navbar: React.FC = () => {
 
       {/* Mobile Nav */}
       {isOpen && (
-        <div className="md:hidden bg-white border-b border-slate-200 py-4 px-4 space-y-2">
+        <div className="md:hidden bg-white border-t border-slate-200 py-4 px-4 space-y-2 animate-in slide-in-from-top-2 duration-200">
           {navItems.map((item) => (
             <Link
               key={item.path}
               to={item.path}
               onClick={() => setIsOpen(false)}
-              className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium transition-colors ${
-                location.pathname === item.path ? 'bg-blue-50 text-blue-600' : 'text-slate-600 hover:bg-slate-50'
+              className={`flex items-center space-x-3 px-4 py-3.5 rounded-xl text-base font-semibold transition-all ${
+                location.pathname === item.path 
+                  ? 'bg-gradient-to-r from-blue-50 to-blue-100/50 text-blue-600 border border-blue-200' 
+                  : 'text-slate-600 hover:bg-slate-50 border border-transparent'
               }`}
             >
-              {item.icon}
+              <div className={`${location.pathname === item.path ? 'text-blue-600' : 'text-slate-400'}`}>
+                {item.icon}
+              </div>
               <span>{item.label}</span>
+              {location.pathname === item.path && (
+                <ChevronRight size={16} className="ml-auto text-blue-600" />
+              )}
             </Link>
           ))}
-          <div className="pt-4 px-4">
-            <button className="w-full bg-blue-600 text-white px-5 py-3 rounded-xl text-center font-semibold">
-              Apply Now
+          <div className="pt-4 px-2">
+            <button className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-3.5 rounded-xl text-center font-bold shadow-lg shadow-blue-600/30">
+              Apply for 2024
             </button>
           </div>
         </div>
@@ -110,52 +142,91 @@ const Navbar: React.FC = () => {
 
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-slate-900 text-slate-300 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-12">
-        <div className="space-y-4">
-          <div className="flex items-center space-x-2">
-            <GraduationCap className="text-blue-500" size={28} />
-            <span className="text-xl font-bold text-white">GLOBAL ACADEMY</span>
+    <footer className="bg-gradient-to-b from-slate-900 to-slate-950 text-slate-300 py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+          <div className="space-y-4">
+            <div className="flex items-center space-x-2.5">
+              <div className="bg-gradient-to-br from-blue-600 to-blue-700 p-2 rounded-xl">
+                <GraduationCap className="text-white" size={28} />
+              </div>
+              <span className="text-xl font-extrabold text-white">GLOBAL ACADEMY</span>
+            </div>
+            <p className="text-sm leading-relaxed text-slate-400">
+              Empowering students worldwide through innovative education, expert guidance, and a community dedicated to lifelong learning.
+            </p>
+            <div className="flex space-x-3 pt-2">
+              {['facebook', 'twitter', 'instagram', 'linkedin'].map((social) => (
+                <a key={social} href="#" className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center hover:bg-blue-600 transition-colors">
+                  <Globe size={18} />
+                </a>
+              ))}
+            </div>
           </div>
-          <p className="text-sm leading-relaxed">
-            Empowering students worldwide through innovative education, expert guidance, and a community dedicated to lifelong learning.
+          
+          <div>
+            <h4 className="text-white font-bold mb-6 flex items-center">
+              <BookMarked className="mr-2 text-blue-500" size={20} />
+              Quick Links
+            </h4>
+            <ul className="space-y-3 text-sm">
+              {['Home', 'About Us', 'Our Courses', 'Admissions', 'Student Portal'].map((link) => (
+                <li key={link}>
+                  <a href="#" className="hover:text-blue-400 transition-colors flex items-center group">
+                    <ChevronRight size={14} className="mr-2 text-slate-600 group-hover:text-blue-500" />
+                    {link}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          
+          <div>
+            <h4 className="text-white font-bold mb-6 flex items-center">
+              <Award className="mr-2 text-blue-500" size={20} />
+              Resources
+            </h4>
+            <ul className="space-y-3 text-sm">
+              {['Help Center', 'Library', 'Career Services', 'Scholarships', 'Events'].map((link) => (
+                <li key={link}>
+                  <a href="#" className="hover:text-blue-400 transition-colors flex items-center group">
+                    <ChevronRight size={14} className="mr-2 text-slate-600 group-hover:text-blue-500" />
+                    {link}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          
+          <div>
+            <h4 className="text-white font-bold mb-6 flex items-center">
+              <Mail className="mr-2 text-blue-500" size={20} />
+              Newsletter
+            </h4>
+            <p className="text-sm mb-4 text-slate-400">Subscribe for academy updates and news.</p>
+            <div className="flex space-x-2">
+              <input 
+                type="email" 
+                placeholder="Your email" 
+                className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm w-full focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+              />
+              <button className="bg-blue-600 text-white p-2.5 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30">
+                <ArrowRight size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+          <p className="text-xs text-slate-500">
+            &copy; {new Date().getFullYear()} Global Academy International. All rights reserved.
           </p>
-        </div>
-        <div>
-          <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/" className="hover:text-blue-400">Home</Link></li>
-            <li><Link to="/about" className="hover:text-blue-400">About Us</Link></li>
-            <li><Link to="/courses" className="hover:text-blue-400">Our Courses</Link></li>
-            <li><Link to="/admissions" className="hover:text-blue-400">Admissions</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-white font-semibold mb-4">Resources</h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link to="/dashboard" className="hover:text-blue-400">Student Portal</Link></li>
-            <li><Link to="/contact" className="hover:text-blue-400">Help Center</Link></li>
-            <li><a href="#" className="hover:text-blue-400">Library</a></li>
-            <li><a href="#" className="hover:text-blue-400">Career Services</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-white font-semibold mb-4">Newsletter</h4>
-          <p className="text-sm mb-4">Subscribe for academy updates and news.</p>
-          <div className="flex space-x-2">
-            <input 
-              type="email" 
-              placeholder="Your email" 
-              className="bg-slate-800 border-none rounded-lg px-4 py-2 text-sm w-full focus:ring-2 focus:ring-blue-500"
-            />
-            <button className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors">
-              <ChevronRight size={20} />
-            </button>
+          <div className="flex space-x-6 text-xs text-slate-500">
+            <a href="#" className="hover:text-blue-400 transition-colors">Privacy Policy</a>
+            <a href="#" className="hover:text-blue-400 transition-colors">Terms of Service</a>
+            <a href="#" className="hover:text-blue-400 transition-colors">Cookie Policy</a>
           </div>
         </div>
-      </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-slate-800 text-center text-xs">
-        &copy; {new Date().getFullYear()} Global Academy International. All rights reserved.
       </div>
     </footer>
   );
